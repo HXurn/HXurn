@@ -12,7 +12,7 @@ uptime=$(uptime -p 2>/dev/null | sed 's/up //')
 cores=$(nproc 2>/dev/null || echo "?")
 
 # Shell detection
-parent_shell=$(ps -o comm= -p $PPID 2>/dev/null | tr -d '-')
+parent_shell=$(cat /proc/$PPID/comm 2>/dev/null | tr -d '-')
 if [[ "$parent_shell" == *"zsh"* ]]; then
     shell_name="Zsh"
     shell_version=$(zsh --version 2>/dev/null | awk '{print $2}')
