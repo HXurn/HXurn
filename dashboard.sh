@@ -11,10 +11,16 @@ kernel=$(uname -r)
 uptime=$(uptime -p 2>/dev/null | sed 's/up //')
 cores=$(nproc 2>/dev/null || echo "?")
 
-# Shell version
-if command -v zsh >/dev/null 2>&1; then
-    shell_version=$(zsh --version | awk '{print $2}')
+# Shell detection
+parent_shell=$(ps -o comm= -p $PPID 2>/dev/null | tr -d '-')
+if [[ "$parent_shell" == *"zsh"* ]]; then
+    shell_name="Zsh"
+    shell_version=$(zsh --version 2>/dev/null | awk '{print $2}')
+elif [[ "$parent_shell" == *"bash"* ]]; then
+    shell_name="Bash"
+    shell_version=${BASH_VERSION%%(*}
 else
+    shell_name="Shell"
     shell_version="unknown"
 fi
 
@@ -72,7 +78,7 @@ printf "  │       Termux Environment           │\n"
 printf "  ╰────────────────────────────────────╯\n"
 printf '%s\n' "$R"
 
-printf '%s  Shell     : Zsh %s%s\n' "$G" "$shell_version" "$R"
+printf '%s  Shell     : %s %s%s\n' "$G" "$shell_name" "$shell_version" "$R"
 printf '%s  Time      : %s%s\n\n' "$G" "$(date +%H:%M:%S)" "$R"
 
 printf '%s  Project   : %s%s\n' "$C" "${PWD##*/}" "$R"
@@ -107,10 +113,9 @@ printf '%s' "$D"
 printf '%*s' "$empty" '' | tr ' ' '-'
 printf '%s %s%%\n' "$R" "$used_pct"
 printf "\033[90m──────────────────────────────────────────────────────────────\033[0m\n"
-printf "\033[36m HXurn \033[90m│\033[32m TERMUX \033[90m│\033[36m ZSH \033[90m│\033[32m NORMAL\033[0m\n"
+printf "\033[36m HXurn \033[90m│\033[32m TERMUX \033[90m│\033[36m ${shell_name^^} \033[90m│\033[32m NORMAL\033[0m\n"
 printf "\033[90m──────────────────────────────────────────────────────────────\033[0m\n"
 
-printf "\n\033[36mDirectory Summary
-:\033[0m\n"
+printf "\n\033[36mDirectory Summary:\033[0m\n"
 printf "  Folders : %s\n" "$folders"
 printf "  Files   : %s\n" "$files"
